@@ -41,32 +41,17 @@
         </div>
     @endif
 
-    @foreach ($items as $categoryId => $categoryItems)
-        @if (!isset($categories[$categoryId]) || (Auth::check() && Auth::user()->hasPower('edit_data')) || $categories[$categoryId]->is_visible)
+    @foreach($categories as $categoryId => $categoryName)
+        @if (isset($items[$categoryId]))
             <div class="card mb-3 inventory-category">
-                <h5 class="card-header inventory-header">
-                    @if (isset($categories[$categoryId]) && !$categories[$categoryId]->is_visible)
-                        <i class="fas fa-eye-slash mr-1"></i>
-                    @endif
-                    {!! isset($categories[$categoryId]) ? '<a href="' . $categories[$categoryId]->searchUrl . '">' . $categories[$categoryId]->name . '</a>' : 'Miscellaneous' !!}
+                <h5 class="card-header header-stylize inventory-header">
+                   {!! $categoryName !!}
                 </h5>
                 <div class="card-body inventory-body">
-                    @foreach ($categoryItems->chunk(4) as $chunk)
+                    @foreach ($items[$categoryId]->chunk(4) as $chunk)
                         <div class="row mb-3">
                             @foreach ($chunk as $itemId => $item)
-                                <div class="col-md-3 col-6 text-center align-self-center inventory-item">
-                                    @if ($item->first()->has_image)
-                                        <a class="badge" style="border-radius:.5em; }}" href="{{ $item->first()->url }}">
-                                            <img class="my-1 modal-image" style="max-height:150px; border-radius:.5em;" src="{{ $item->first()->imageUrl }}" alt="{{ $item->first()->name }}" data-id="{{ $item->first()->id }}" width="100px" />
-                                        </a>
-                                    @endif
-                                    <p>
-                                        @if (!empty($item->first()->data['is_visible']))
-                                            <i class="fas fa-eye-slash mr-1"></i>
-                                        @endif
-                                        {!! $item->first()->displayName !!}
-                                    </p>
-                                </div>
+                                @include('world._item_entry_small', ['item' => $item])
                             @endforeach
                         </div>
                     @endforeach
@@ -74,6 +59,24 @@
             </div>
         @endif
     @endforeach
+
+    <!-- Misc. items -->
+    @if (isset($items[""]))
+        <div class="card mb-3 inventory-category">
+            <h5 class="card-header header-stylize inventory-header">
+                Miscellaneous
+            </h5>
+            <div class="card-body inventory-body">
+                @foreach ($items[""]->chunk(4) as $chunk)
+                    <div class="row mb-3">
+                        @foreach ($chunk as $itemId => $item)
+                            @include('world._item_entry_small', ['item' => $item])
+                        @endforeach
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 @endsection
 
 @section('scripts')
