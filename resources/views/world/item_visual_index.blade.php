@@ -54,6 +54,11 @@
                     </a>
                     <a href="{!! $categories[$categoryId]->first()->url !!}" class="world-entry-search text-muted">
                         <i class="fas fa-search"></i>
+                    <a data-toggle="collapse" href="#itemCategory-{{ $categoryId }}">
+                       {!! $category->first()->name !!} <i class="fas fa-angle-down"></i>
+                    </a>
+                    <a href="{!! $category->first()->url !!}" class="world-entry-search text-muted">
+                       <i class="fas fa-search"></i>
                     </a>
                 </h5>
                 <div class="collapse show no-gutters" id="itemCategory-{{ $categoryId }}-inner">
@@ -66,6 +71,16 @@
                         @endif
                         </div>
                     </div>
+                <div class="collapse show no-gutters" id="itemCategory-{{ $categoryId }}">
+                    <div class="card-body inventory-body">
+                        @foreach ($items[$categoryId]->chunk(4) as $chunk)
+                            <div class="row mb-3">
+                                @foreach ($chunk as $item)
+                                    @include('world._item_entry_small', ['item' => $item])
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </div>
@@ -75,16 +90,20 @@
     @if (isset($items['']))
         <div class="card mb-3 inventory-category">
             <h5 class="card-header header-stylize inventory-header">
-                Miscellaneous
+                <a data-toggle="collapse" href="#itemCategory-none">
+                    Miscellaneous <i class="fas fa-angle-down"></i>
+                </a>
             </h5>
-            <div class="card-body inventory-body">
-                @foreach ($items['']->chunk(4) as $chunk)
-                    <div class="row mb-3">
-                        @foreach ($chunk as $itemId => $item)
-                            @include('world._item_entry_small', ['item' => $item])
-                        @endforeach
-                    </div>
-                @endforeach
+            <div class="collapse show no-gutters" id="itemCategory-none">
+                <div class="card-body inventory-body">
+                    @foreach ($items[""]->chunk(4) as $chunk)
+                        <div class="row mb-3">
+                            @foreach ($chunk as $itemId => $item)
+                                @include('world._item_entry_small', ['item' => $item])
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
     @endif
