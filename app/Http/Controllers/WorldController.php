@@ -416,11 +416,23 @@ class WorldController extends Controller {
         if (isset($data['artist']) && $data['artist'] != 'none') {
             $query->where('artist_id', $data['artist']);
         }
-        $items = $query->get()->groupBy(['item_category_id']);
+        // $items = $query->get()->groupBy(['item_category_id']);
+
+        $categories = ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get();
+        $items = count($categories) ?
+           $query
+                ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
+                ->orderBy('name')
+                ->get()
+                ->groupBy(['item_category_id', 'id']) :
+            $query
+                ->orderBy('name')
+                ->get()
+                ->groupBy(['item_category_id', 'id']);
 
         return view('world.item_visual_index', [
             'items'               => $items,
-            'categories'          => ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get()->groupBy(['id']),
+            'categories'          => $categories->groupBy(['id']),
             'subcategories'       => ['none' => 'Any Subcategory'] + ItemSubcategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'categoriesForSearch' => ['none' => 'All Items'] + ['withoutOption' => 'Miscellaneous'] + ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'artists'    => ['none' => 'Any Artist'] + User::whereIn('id', Item::whereNotNull('artist_id')->pluck('artist_id')->toArray())->pluck('name', 'id')->toArray(),

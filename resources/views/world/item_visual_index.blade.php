@@ -76,7 +76,7 @@
                         @foreach ($items[$categoryId]->chunk(4) as $chunk)
                             <div class="row mb-3">
                                 @foreach ($chunk as $item)
-                                    @include('world._item_entry_small', ['item' => $item])
+                                    @include('world._item_entry_small', ['item' => $item->first()])
                                 @endforeach
                             </div>
                         @endforeach
@@ -99,7 +99,7 @@
                     @foreach ($items[""]->chunk(4) as $chunk)
                         <div class="row mb-3">
                             @foreach ($chunk as $itemId => $item)
-                                @include('world._item_entry_small', ['item' => $item])
+                                @include('world._item_entry_small', ['item' => $item->first()])
                             @endforeach
                         </div>
                     @endforeach
