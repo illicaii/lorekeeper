@@ -41,23 +41,34 @@
         </div>
     @endif
 
-    @foreach ($categories as $categoryId => $categoryName)
-        @if (isset($items[$categoryId]))
+    @foreach($categories as $categoryId => $category)
+        @if ($categoryId == "")
+            <!-- Skips Misc. or hidden category Items  -->
+            @continue;
+        @endif
+        <div class="item-category" style="@if(!isset($items[$categoryId])) display: none; @endif"  id="itemCategory-{{ $categoryId }}">
             <div class="card mb-3 inventory-category">
                 <h5 class="card-header header-stylize inventory-header">
-                    {!! $categoryName !!}
+                    <a data-toggle="collapse" href="#itemCategory-{{ $categoryId }}-inner">
+                        {!! $categories[$categoryId]->first()->name !!} <i class="fas fa-angle-down"></i>
+                    </a>
+                    <a href="{!! $categories[$categoryId]->first()->url !!}" class="world-entry-search text-muted">
+                        <i class="fas fa-search"></i>
+                    </a>
                 </h5>
-                <div class="card-body inventory-body">
-                    @foreach ($items[$categoryId]->chunk(4) as $chunk)
-                        <div class="row mb-3">
-                            @foreach ($chunk as $itemId => $item)
-                                @include('world._item_entry_small', ['item' => $item])
+                <div class="collapse show no-gutters" id="itemCategory-{{ $categoryId }}-inner">
+                    <div class="card-body inventory-body">
+                        <div class="row" id="itemCategory-{{ $categoryId }}-row">
+                        @if (isset($items[$categoryId]))
+                            @foreach ($items[$categoryId] as $item)
+                                @include('world._item_entry_small', ['item' => $item->first()])
                             @endforeach
+                        @endif
                         </div>
-                    @endforeach
+                    </div>
                 </div>
             </div>
-        @endif
+        </div>
     @endforeach
 
     <!-- Misc. items -->
