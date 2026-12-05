@@ -42,7 +42,7 @@
     @endif
 
     @foreach($items as $categoryId => $category)
-        @if ($categoryId == "")
+        @if ($categoryId == "" || !isset($categories[$categoryId]))
             <!-- Skips Misc. Items  -->
             @continue;
         @endif
