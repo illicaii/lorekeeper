@@ -109,6 +109,7 @@ Route::group(['prefix' => 'world'], function () {
     Route::get('items', 'WorldController@getItems');
     Route::get('items/{id}', 'WorldController@getItem');
     Route::get('item-index', 'WorldController@getItemIndex');
+    Route::get('item-index/see-more', 'WorldController@getMoreItems');
     Route::get('item-index/{id}', 'WorldController@getItemDetail');
     Route::get('trait-categories', 'WorldController@getFeatureCategories');
     Route::get('traits', 'WorldController@getFeatures');

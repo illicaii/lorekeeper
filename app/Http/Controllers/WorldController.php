@@ -416,26 +416,70 @@ class WorldController extends Controller {
         if (isset($data['artist']) && $data['artist'] != 'none') {
             $query->where('artist_id', $data['artist']);
         }
-        // $items = $query->get()->groupBy(['item_category_id']);
+
+        $categories = ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get();
+        $items = count($categories) ?
+           $query
+                ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
+                ->orderBy('name'):
+            $query
+                ->orderBy('name');
+
+        return view('world.item_visual_index', [
+            'items'               => $items->paginate(50)->groupBy(['item_category_id', 'id']),
+            'categories'          => $categories->groupBy(['id']),
+            'subcategories'       => ['none' => 'Any Subcategory'] + ItemSubcategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'categoriesForSearch' => ['none' => 'All Items'] + ['withoutOption' => 'Miscellaneous'] + ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'artists'             => ['none' => 'Any Artist'] + User::whereIn('id', Item::whereNotNull('artist_id')->pluck('artist_id')->toArray())->pluck('name', 'id')->toArray(),
+            'page'                => 1,
+            'num_pages'           => ceil($items->count()/50),
+        ]);
+    }
+
+    /**
+     * loads more items.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getMoreItems(Request $request) {
+        $query = Item::with('category')->released(Auth::user() ?? null);
+
+        if (config('lorekeeper.extensions.item_entry_expansion.extra_fields')) {
+            $query->with('artist', 'shopStock')->withCount('shopStock');
+        }
+
+        $data = $request->only(['item_category_id', 'name', 'sort', 'artist']);
+        if (isset($data['item_category_id']) && $data['item_category_id'] != 'none') {
+            if ($data['item_category_id'] == 'withoutOption') {
+                $query->whereNull('item_category_id');
+            } else {
+                $query->where('item_category_id', $data['item_category_id']);
+            }
+        }
+        $data = $request->only(['item_subcategory_id', 'name', 'sort', 'artist']);
+        if (isset($data['item_subcategory_id']) && $data['item_subcategory_id'] != 'none') {
+            $query->where('item_subcategory_id', $data['item_subcategory_id']);
+        }
+        if (isset($data['name'])) {
+            $query->where('name', 'LIKE', '%'.$data['name'].'%');
+        }
+        if (isset($data['artist']) && $data['artist'] != 'none') {
+            $query->where('artist_id', $data['artist']);
+        }
 
         $categories = ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get();
         $items = count($categories) ?
            $query
                 ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
                 ->orderBy('name')
-                ->get()
-                ->groupBy(['item_category_id', 'id']) :
+                ->paginate(50, ['*'], 'page', $request->page):
             $query
                 ->orderBy('name')
-                ->get()
-                ->groupBy(['item_category_id', 'id']);
+                ->paginate(50, ['*'], 'page', $request->page);
 
-        return view('world.item_visual_index', [
+        return view('world._item_more', [
             'items'               => $items,
             'categories'          => $categories->groupBy(['id']),
-            'subcategories'       => ['none' => 'Any Subcategory'] + ItemSubcategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'categoriesForSearch' => ['none' => 'All Items'] + ['withoutOption' => 'Miscellaneous'] + ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'artists'    => ['none' => 'Any Artist'] + User::whereIn('id', Item::whereNotNull('artist_id')->pluck('artist_id')->toArray())->pluck('name', 'id')->toArray(),
         ]);
     }
 

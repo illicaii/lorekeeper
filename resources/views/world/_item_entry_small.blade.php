@@ -10,4 +10,8 @@
         @endif
         {!! $item->displayName !!}
     </p>
+    <div class="category-id d-none">
+        {{isset($item->item_category_id) ? $item->item_category_id : 'none'}}
+    </div>
 </div>
+
