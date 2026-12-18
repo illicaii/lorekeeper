@@ -1,4 +1,9 @@
-@php $skillSelect = App\Models\Skill\Skill::find($tag->getData()['skill_opt'])->where('is_visible', 1)->where('is_backend', 0)->pluck('name', 'id') @endphp
+@php
+    $skillSelect = App\Models\Skill\Skill::find($tag->getData()['skill_opt'])
+        ->where('is_visible', 1)
+        ->where('is_backend', 0)
+        ->pluck('name', 'id');
+@endphp
 @if ($tag->getData()['skill_item_type'] == App\Enums\Skill\ItemType::GRANT->value || $tag->getData()['skill_item_type'] == App\Enums\Skill\ItemType::ADD->value)
     <li class="list-group-item">
         <a class="card-title h5 collapse-title" data-toggle="collapse" href="#redeemSkill">Redeem Skill Item</a>
