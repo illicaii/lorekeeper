@@ -1,7 +1,7 @@
+@php $skillSelect = App\Models\Skill\Skill::find($tag->getData()['skill_opt'])->where('is_visible', 1)->where('is_backend', 0)->pluck('name', 'id') @endphp
 <li class="list-group-item">
     <a class="card-title h5 collapse-title" data-toggle="collapse" href="#redeemSkill">Use Set Reset Item</a>
     <div id="redeemSkill" class="collapse">
-        @php $skill_options = App\Models\Skill\Skill::find($tag->getData()['skill_opt'])->pluck('name','id') @endphp
         {!! Form::hidden('tag', $tag->tag) !!}
 
         <p>
@@ -19,21 +19,13 @@
             @else
                 <p class="mb-0"><strong>Skills from Pool:</strong></p>
             @endif
-            <div class="row mb-2">
-                @if (count($tag->getData()['rewards']))
-                    <div class="col">
-                        <ul>
-                            @foreach ($tag->getData()['rewards'] as $loot)
-                                <li>{!! App\Models\Skill\Skill::find($loot->rewardable_id)->displayName !!}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-            </div>
+
+            @include('inventory.skill_item_components._loot_pool', ['loot_pool' => $tag->getData()['rewards']])
+
             @if ($tag->getData()['grant_type'] == App\Enums\Skill\ItemGrantType::SELECTOR->value && count($tag->getData()['rewards']) > 1)
                 <div class="form-group">
                     {!! Form::label('selected_skill', 'Select Skill') !!} {!! add_help('Select the skill affect you would like to reset on this character') !!}
-                    {!! Form::select('selected_skill', App\Models\Skill\Skill::find($tag->getData()['skill_opt'])->pluck('name', 'id'), null, ['class' => 'form-control default skill-select']) !!}
+                    {!! Form::select('selected_skill', $skillSelect, null, ['class' => 'form-control default skill-select']) !!}
                 </div>
             @endif
             @if ($tag->getData()['skill_item_type'] == App\Enums\Skill\ItemType::REVOKE->value)
@@ -50,8 +42,4 @@
     </div>
 </li>
 
-<script>
-    $(document).ready(function() {
-        $('.default.skill-select').selectize();
-    });
-</script>
+@include('inventory.skill_item_components._post_skill', ['tag' => $tag])

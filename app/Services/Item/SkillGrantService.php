@@ -145,7 +145,7 @@ class SkillGrantService extends Service {
 
             // Check if character selected has at least one skill in this item
             $skillOption = $stacks->first()->item->tag('skill_grant')->data;
-            $skill_pool = Skill::find(array_keys($skillOption['skills']))->pluck('id');
+            $skill_pool = Skill::find(array_keys($skillOption['skills']))->where('is_visible', 1)->pluck('id');
             $learned_skills = [];
             $unlearned_skills = [];
             foreach ($skill_pool as $skill) {
@@ -285,7 +285,11 @@ class SkillGrantService extends Service {
         foreach ($rewards as $assetType) {
             if (isset($assetType)) {
                 foreach ($assetType as $asset) {
-                    array_push($result_elements, $asset['asset']->displayName);
+                    if (!$asset['asset']->is_backend){
+                        array_push($result_elements, $asset['asset']->displayName);
+                    } else {
+                        array_push($result_elements, 'Secret');
+                    }
                 }
             }
         }

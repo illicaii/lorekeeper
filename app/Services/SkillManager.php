@@ -46,19 +46,21 @@ class SkillManager extends Service {
                         throw new \Exception('Failed to log admin action.');
                     }
                     if ($this->creditSkill($staff, $character, 'Staff Grant', $data['data'], $skill, $skill_xp[$i], $data['is_lvl'], false, false)) {
-                        if ($data['is_lvl']) {
-                            Notifications::create('SKILL_GRANT', $character->user, [
-                                'skill_name'         => $skill->displayName,
-                                'character_slug'     => $character->slug,
-                                'character_name'     => $character->displayName,
-                            ]);
-                        } else {
-                            Notifications::create('XP_GRANT', $character->user, [
-                                'skill_name'         => $skill->displayName,
-                                'xp_amount'          => $skill_xp[$i],
-                                'character_slug'     => $character->slug,
-                                'character_name'     => $character->displayName,
-                            ]);
+                        if ($skill->is_backend == 0 && $skill->is_visible == 1){
+                            if ($data['is_lvl']) {
+                                Notifications::create('SKILL_GRANT', $character->user, [
+                                    'skill_name'         => $skill->displayName,
+                                    'character_slug'     => $character->slug,
+                                    'character_name'     => $character->displayName,
+                                ]);
+                            } else {
+                                Notifications::create('XP_GRANT', $character->user, [
+                                    'skill_name'         => $skill->displayName,
+                                    'xp_amount'          => $skill_xp[$i],
+                                    'character_slug'     => $character->slug,
+                                    'character_name'     => $character->displayName,
+                                ]);
+                            }
                         }
                     } else {
                         throw new \Exception('Failed to credit skills to '.$character->slug.'.');
@@ -218,18 +220,18 @@ class SkillManager extends Service {
      * @param string $data
      */
     public function createLog($recipientId, $senderId, $type, $data) {
-        $msg = 'Granted';
+        $msg = 'Grant';
         if ($type === 'Item based Reset') {
             $msg = 'Reset';
             $type = 'Item Use';
         } elseif ($type === 'Item based Revoked') {
-            $msg = 'Deleted';
+            $msg = 'Deletion';
             $type = 'Item Use';
         } elseif ($type === 'Item based Redemption') {
-            $msg = 'Added';
+            $msg = 'Addition';
             $type = 'Item Use';
         } elseif ($type === 'Item based Modification') {
-            $msg = 'Edited';
+            $msg = 'Edit';
             $type = 'Item Use';
         }
 
@@ -237,7 +239,7 @@ class SkillManager extends Service {
             [
                 'character_id' => $recipientId,
                 'sender_id'    => $senderId,
-                'log'          => 'Skill '.$msg.' ('.$type.')',
+                'log'          => $msg.' ('.$type.')',
                 'log_type'     => 'Skill '.$msg,
                 'data'         => $data,
                 'created_at'   => Carbon::now(),
