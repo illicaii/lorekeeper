@@ -41,12 +41,12 @@
         </div>
     @endif
 
-    @foreach($categories as $categoryId => $category)
-        @if ($categoryId == "")
+    @foreach ($categories as $categoryId => $category)
+        @if ($categoryId == '')
             <!-- Skips Misc. or hidden category Items  -->
             @continue;
         @endif
-        <div class="item-category" style="@if(!isset($items[$categoryId])) display: none; @endif"  id="itemCategory-{{ $categoryId }}">
+        <div class="item-category" style="@if (!isset($items[$categoryId])) display: none; @endif" id="itemCategory-{{ $categoryId }}">
             <div class="card mb-3 inventory-category">
                 <h5 class="card-header header-stylize inventory-header">
                     <a data-toggle="collapse" href="#itemCategory-{{ $categoryId }}-inner">
@@ -59,11 +59,11 @@
                 <div class="collapse show no-gutters" id="itemCategory-{{ $categoryId }}-inner">
                     <div class="card-body inventory-body">
                         <div class="row" id="itemCategory-{{ $categoryId }}-row">
-                        @if (isset($items[$categoryId]))
-                            @foreach ($items[$categoryId] as $item)
-                                @include('world._item_entry_small', ['item' => $item->first()])
-                            @endforeach
-                        @endif
+                            @if (isset($items[$categoryId]))
+                                @foreach ($items[$categoryId] as $item)
+                                    @include('world._item_entry_small', ['item' => $item->first()])
+                                @endforeach
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -72,7 +72,7 @@
     @endforeach
 
     <!-- Misc. items -->
-    @if (isset($items[""]))
+    @if (isset($items['']))
         <div class="item-category">
             <div class="card mb-3 inventory-category">
                 <h5 class="card-header header-stylize inventory-header">
@@ -82,7 +82,7 @@
                 </h5>
                 <div class="collapse show no-gutters" id="itemCategory-none">
                     <div class="card-body inventory-body">
-                        @foreach ($items[""]->chunk(4) as $chunk)
+                        @foreach ($items['']->chunk(4) as $chunk)
                             <div class="row mb-3" id="itemCategory-none-row">
                                 @foreach ($chunk as $itemId => $item)
                                     @include('world._item_entry_small', ['item' => $item->first()])
@@ -98,9 +98,9 @@
     <div id='item-landing'></div>
 
     @if (!(!isset($items) || count($items) < 1 || $num_pages <= 1))
-    <div class="text-center">
-        <a href="#" id="load-more" data-page="2">See More</i></a>
-    </div>
+        <div class="text-center">
+            <a href="#" id="load-more" data-page="2">See More</i></a>
+        </div>
     @endif
 @endsection
 
@@ -130,33 +130,33 @@
                         item_category_id: form_vals.item_category_id,
                         item_subcategory_id: form_vals.item_subcategory_id,
                         artist: form_vals.artist
+                    }
+                }).done(function(data) {
+                    if ($.trim(data) === '') {
+                        // if no more items to get hide show more
+                        $('#load-more').hide();
+                    } else {
+                        $('#item-landing').append(data);
+                        $('#load-more').data('page', page + 1);
+
+                        // place newly spawned items in their correct divs
+                        let categories = document.querySelectorAll('div.item-category-inner');
+                        let e = document.querySelectorAll('#item-landing div.inventory-item');
+                        for (var i = 0, len = e.length; i < len; i++) {
+                            let category_id = e[i].querySelectorAll('.category-id')[0].textContent.trim();
+                            let target = document.getElementById("itemCategory-" + category_id + "-row");
+                            target.append(e[i]);
+
+                            $("#itemCategory-" + category_id).show();
                         }
-                    }).done(function(data) {
-                        if ($.trim(data) === '') {
-                            // if no more items to get hide show more
+
+                        if (page >= max_pages) {
                             $('#load-more').hide();
-                        } else {
-                            $('#item-landing').append(data);
-                            $('#load-more').data('page', page + 1);
-
-                            // place newly spawned items in their correct divs
-                            let categories = document.querySelectorAll('div.item-category-inner');
-                            let e = document.querySelectorAll('#item-landing div.inventory-item');
-                            for (var i=0, len = e.length; i < len; i++){
-                                let category_id = e[i].querySelectorAll('.category-id')[0].textContent.trim();
-                                let target = document.getElementById("itemCategory-"+ category_id +"-row");
-                                target.append(e[i]);
-
-                                $("#itemCategory-"+ category_id).show();
-                            }
-
-                            if (page >= max_pages){
-                                $('#load-more').hide();
-                            }
                         }
-                    }).fail(function(data) {
-                        console.log('Error: ' + errorresp);
-                    });
+                    }
+                }).fail(function(data) {
+                    console.log('Error: ' + errorresp);
+                });
             });
         })
     </script>
