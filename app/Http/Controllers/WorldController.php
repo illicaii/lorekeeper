@@ -129,23 +129,6 @@ class WorldController extends Controller {
     }
 
     /**
-     * Shows the item subcategories page.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-    public function getItemSubcategories(Request $request) {
-        $query = ItemSubcategory::query();
-        $name = $request->get('name');
-        if ($name) {
-            $query->where('name', 'LIKE', '%'.$name.'%');
-        }
-
-        return view('world.item_subcategories', [
-            'subcategories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
-        ]);
-    }
-
-    /**
      * Shows the trait categories page.
      *
      * @return \Illuminate\Contracts\Support\Renderable
@@ -434,7 +417,6 @@ class WorldController extends Controller {
         return view('world.item_visual_index', [
             'items'               => $items->paginate(Settings::get('items_per_visual_index_page'))->groupBy(['item_category_id', 'id']),
             'categories'          => $categories->groupBy(['id']),
-            'subcategories'       => ['none' => 'Any Subcategory'] + ItemSubcategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'categoriesForSearch' => ['none' => 'All Items'] + ['withoutOption' => 'Miscellaneous'] + ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'artists'             => ['none' => 'Any Artist'] + User::whereIn('id', Item::whereNotNull('artist_id')->pluck('artist_id')->toArray())->pluck('name', 'id')->toArray(),
             'page'                => 1,
