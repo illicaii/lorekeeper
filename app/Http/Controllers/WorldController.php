@@ -425,14 +425,20 @@ class WorldController extends Controller {
             $query
                 ->orderBy('name');
 
+        // Get rid of items in categories that aren't visible
+        $hiddenCategories = ItemCategory::where('is_visible', 0)->pluck('id')->toArray();
+        if (!Auth::check()){
+            $query->whereNotIn('item_category_id', $hiddenCategories);
+        }
+
         return view('world.item_visual_index', [
-            'items'               => $items->paginate(50)->groupBy(['item_category_id', 'id']),
+            'items'               => $items->paginate(Settings::get('items_per_visual_index_page'))->groupBy(['item_category_id', 'id']),
             'categories'          => $categories->groupBy(['id']),
             'subcategories'       => ['none' => 'Any Subcategory'] + ItemSubcategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'categoriesForSearch' => ['none' => 'All Items'] + ['withoutOption' => 'Miscellaneous'] + ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'artists'             => ['none' => 'Any Artist'] + User::whereIn('id', Item::whereNotNull('artist_id')->pluck('artist_id')->toArray())->pluck('name', 'id')->toArray(),
             'page'                => 1,
-            'num_pages'           => ceil($items->count()/50),
+            'num_pages'           => ceil($items->count()/Settings::get('items_per_visual_index_page')),
         ]);
     }
 
@@ -472,10 +478,16 @@ class WorldController extends Controller {
            $query
                 ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
                 ->orderBy('name')
-                ->paginate(50, ['*'], 'page', $request->page):
+                ->paginate(Settings::get('items_per_visual_index_page'), ['*'], 'page', $request->page):
             $query
                 ->orderBy('name')
-                ->paginate(50, ['*'], 'page', $request->page);
+                ->paginate(Settings::get('items_per_visual_index_page'), ['*'], 'page', $request->page);
+
+        // Get rid of items in categories that aren't visible
+        $hiddenCategories = ItemCategory::where('is_visible', 0)->pluck('id')->toArray();
+        if (!Auth::check()){
+            $query->whereNotIn('item_category_id', $hiddenCategories);
+        }
 
         return view('world._item_more', [
             'items'               => $items,

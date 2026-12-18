@@ -83,6 +83,8 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('comment_dislikes_enabled', 0, '0: Dislikes disabled, 1: Dislikes enabled.');
 
+        $this->addSiteSetting('items_per_visual_index_page', 50, 'Number of Items displayed on the Visual Item Index before more need to be loaded');
+
         $this->line("\nSite settings up to date!");
     }
 
