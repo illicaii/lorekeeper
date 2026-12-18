@@ -285,7 +285,7 @@ class SkillGrantService extends Service {
         foreach ($rewards as $assetType) {
             if (isset($assetType)) {
                 foreach ($assetType as $asset) {
-                    if (!$asset['asset']->is_backend){
+                    if (!$asset['asset']->is_backend) {
                         array_push($result_elements, $asset['asset']->displayName);
                     } else {
                         array_push($result_elements, 'Secret');

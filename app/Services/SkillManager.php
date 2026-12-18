@@ -46,7 +46,7 @@ class SkillManager extends Service {
                         throw new \Exception('Failed to log admin action.');
                     }
                     if ($this->creditSkill($staff, $character, 'Staff Grant', $data['data'], $skill, $skill_xp[$i], $data['is_lvl'], false, false)) {
-                        if ($skill->is_backend == 0 && $skill->is_visible == 1){
+                        if ($skill->is_backend == 0 && $skill->is_visible == 1) {
                             if ($data['is_lvl']) {
                                 Notifications::create('SKILL_GRANT', $character->user, [
                                     'skill_name'         => $skill->displayName,
