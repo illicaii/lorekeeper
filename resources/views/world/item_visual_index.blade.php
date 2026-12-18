@@ -41,11 +41,11 @@
         </div>
     @endif
 
-    @foreach($categories as $categoryId => $categoryName)
+    @foreach ($categories as $categoryId => $categoryName)
         @if (isset($items[$categoryId]))
             <div class="card mb-3 inventory-category">
                 <h5 class="card-header header-stylize inventory-header">
-                   {!! $categoryName !!}
+                    {!! $categoryName !!}
                 </h5>
                 <div class="card-body inventory-body">
                     @foreach ($items[$categoryId]->chunk(4) as $chunk)
@@ -61,13 +61,13 @@
     @endforeach
 
     <!-- Misc. items -->
-    @if (isset($items[""]))
+    @if (isset($items['']))
         <div class="card mb-3 inventory-category">
             <h5 class="card-header header-stylize inventory-header">
                 Miscellaneous
             </h5>
             <div class="card-body inventory-body">
-                @foreach ($items[""]->chunk(4) as $chunk)
+                @foreach ($items['']->chunk(4) as $chunk)
                     <div class="row mb-3">
                         @foreach ($chunk as $itemId => $item)
                             @include('world._item_entry_small', ['item' => $item])
