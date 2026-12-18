@@ -374,8 +374,6 @@ class WorldController extends Controller {
     /**
      * Shows the visual item list.
      *
-     * @param mixed $id
-     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function getItemIndex(Request $request) {
@@ -403,14 +401,14 @@ class WorldController extends Controller {
         $categories = ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get();
         $items = count($categories) ?
            $query
-                ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
-                ->orderBy('name'):
+               ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
+               ->orderBy('name') :
             $query
                 ->orderBy('name');
 
         // Get rid of items in categories that aren't visible
         $hiddenCategories = ItemCategory::where('is_visible', 0)->pluck('id')->toArray();
-        if (!Auth::check()){
+        if (!Auth::check()) {
             $query->whereNotIn('item_category_id', $hiddenCategories);
         }
 
@@ -420,7 +418,7 @@ class WorldController extends Controller {
             'categoriesForSearch' => ['none' => 'All Items'] + ['withoutOption' => 'Miscellaneous'] + ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'artists'             => ['none' => 'Any Artist'] + User::whereIn('id', Item::whereNotNull('artist_id')->pluck('artist_id')->toArray())->pluck('name', 'id')->toArray(),
             'page'                => 1,
-            'num_pages'           => ceil($items->count()/Settings::get('items_per_visual_index_page')),
+            'num_pages'           => ceil($items->count() / Settings::get('items_per_visual_index_page')),
         ]);
     }
 
@@ -458,16 +456,16 @@ class WorldController extends Controller {
         $categories = ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get();
         $items = count($categories) ?
            $query
-                ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
-                ->orderBy('name')
-                ->paginate(Settings::get('items_per_visual_index_page'), ['*'], 'page', $request->page):
+               ->orderByRaw('FIELD(item_category_id,'.implode(',', $categories->pluck('id')->toArray()).')')
+               ->orderBy('name')
+               ->paginate(Settings::get('items_per_visual_index_page'), ['*'], 'page', $request->page) :
             $query
                 ->orderBy('name')
                 ->paginate(Settings::get('items_per_visual_index_page'), ['*'], 'page', $request->page);
 
         // Get rid of items in categories that aren't visible
         $hiddenCategories = ItemCategory::where('is_visible', 0)->pluck('id')->toArray();
-        if (!Auth::check()){
+        if (!Auth::check()) {
             $query->whereNotIn('item_category_id', $hiddenCategories);
         }
 
@@ -476,7 +474,6 @@ class WorldController extends Controller {
             'categories'          => $categories->groupBy(['id']),
         ]);
     }
-
 
     /**
      * Shows an individual item's page.
@@ -532,7 +529,7 @@ class WorldController extends Controller {
         }
 
         return view('world._item_entry', [
-            'item' => $item,
+            'item'        => $item,
             'imageUrl'    => $item->imageUrl,
             'name'        => $item->displayName,
             'description' => $item->parsed_description,
